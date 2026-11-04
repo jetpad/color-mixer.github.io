@@ -156,6 +156,114 @@ input[type=color].cpick {
 .page-title span { color: var(--accent); }
 .page-desc { font-size: 0.75rem; color: var(--muted); margin-bottom: 28px; }
 
+/* ── Mode tabs ── */
+.mode-tabs {
+  display: inline-flex; gap: 2px;
+  background: var(--surface); padding: 3px;
+  margin-bottom: 24px; border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.mode-tab {
+  background: none; border: none; cursor: pointer;
+  font-family: var(--sans); font-weight: 700;
+  font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--muted); padding: 10px 18px;
+  transition: background 0.15s, color 0.15s;
+  border-radius: 7px;
+}
+.mode-tab.active { background: var(--text); color: var(--bg); }
+.mode-tab:hover:not(.active) { color: var(--text); }
+
+/* ── Explore mode ── */
+#findSection.hide, #exploreSection.hide { display: none; }
+
+.explore-pick-box {
+  background: var(--panel); border: 1px solid var(--border);
+  padding: 20px; margin-bottom: 20px; position: relative; border-radius: 12px;
+}
+.explore-pick-box::before {
+  content: attr(data-label); position: absolute; top: -10px; left: 14px;
+  background: var(--panel); padding: 0 8px;
+  font-size: 0.55rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent);
+}
+.explore-desc-inner { font-size: 0.72rem; color: var(--muted); margin-bottom: 14px; }
+
+.explore-chips {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px;
+  max-height: 280px; overflow-y: auto; padding: 2px;
+}
+.explore-chip {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--surface); border: 1px solid var(--border);
+  padding: 5px 12px 5px 5px; cursor: pointer;
+  font-size: 0.72rem; transition: border-color 0.15s, background 0.15s;
+  border-radius: 999px;
+}
+.explore-chip:hover { border-color: var(--accent); }
+.explore-chip.selected {
+  background: var(--text); color: var(--bg); border-color: var(--text);
+}
+.ec-dot {
+  width: 18px; height: 18px; flex-shrink: 0;
+  border: 1px solid rgba(0,0,0,0.12); border-radius: 50%;
+}
+.explore-chip.selected .ec-dot { border-color: rgba(255,255,255,0.3); }
+
+.explore-counter {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 0.68rem; color: var(--muted); font-family: var(--mono);
+  padding-top: 6px; border-top: 1px solid var(--border);
+}
+.btn-explore-clear {
+  background: none; border: none; cursor: pointer;
+  color: var(--muted); font-size: 0.65rem; letter-spacing: 0.06em;
+  text-transform: uppercase; font-family: var(--sans); font-weight: 700;
+  padding: 2px 4px;
+}
+.btn-explore-clear:hover { color: var(--accent); }
+
+.explore-results-head {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 12px;
+}
+.explore-count-badge {
+  background: var(--accent); color: #fff;
+  font-size: 0.56rem; padding: 2px 8px; border-radius: 10px;
+  font-family: var(--sans); font-weight: 700;
+}
+.explore-hint { font-size: 0.66rem; color: var(--muted); margin-bottom: 14px; }
+
+.explore-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(65px, 1fr));
+  gap: 6px;
+}
+.explore-swatch {
+  aspect-ratio: 1; position: relative; cursor: pointer;
+  border: 1px solid var(--border); border-radius: 4px;
+  overflow: hidden;
+  transition: transform 0.15s, box-shadow 0.15s;
+  display: flex; flex-direction: column; justify-content: flex-end;
+}
+.explore-swatch:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+  z-index: 10;
+}
+.explore-sw-info {
+  background: rgba(0,0,0,0.55); color: #fff;
+  font-size: 0.42rem; padding: 2px 3px;
+  font-family: var(--mono); letter-spacing: 0.01em;
+  text-align: center; line-height: 1.1;
+}
+.explore-sw-ratio {
+  font-size: 0.38rem; opacity: 0.8; margin-top: 1px;
+  font-family: var(--sans);
+}
+.explore-empty {
+  padding: 40px 20px; text-align: center;
+  color: var(--muted); font-size: 0.75rem;
+  border: 1px dashed var(--border); border-radius: 10px;
+}
+
 .target-box {
   background: var(--panel); border: 1px solid var(--border);
   padding: 20px; margin-bottom: 20px; position: relative; border-radius: 12px;
@@ -435,6 +543,14 @@ input[type=color].tpick:hover { border-color: var(--accent); }
 
   <!-- Main -->
   <div class="main">
+    <!-- Mode tabs -->
+    <div class="mode-tabs" id="modeTabs">
+      <button class="mode-tab active" data-mode="find" onclick="setMode('find')" data-t="mode_find">Farbe finden</button>
+      <button class="mode-tab" data-mode="explore" onclick="setMode('explore')" data-t="mode_explore">Mischungen erkunden</button>
+    </div>
+
+    <!-- Find mode -->
+    <div id="findSection">
     <div class="page-title" id="pageTitle">Optimale<br><span>Mischung</span> finden</div>
     <div class="page-desc" data-t="page_desc">Wähle eine Zielfarbe — das Tool berechnet die beste Slot-Belegung deiner Filamente.</div>
 
@@ -469,6 +585,29 @@ input[type=color].tpick:hover { border-color: var(--accent); }
 
       <div class="res-label" data-t="lbl_filaments">Filamente & Anteile</div>
       <div class="fil-rows ani" id="filRows"></div>
+    </div>
+    </div><!-- /#findSection -->
+
+    <!-- Explore mode -->
+    <div id="exploreSection" class="hide">
+      <div class="page-title" id="exploreTitle"><span data-t="explore_title_a">Mischungen</span> <span data-t="explore_title_b" style="color:var(--accent)">erkunden</span></div>
+      <div class="page-desc" data-t="explore_desc">Wähle 2–20 Filamente und sieh jede mögliche Mischung. Klicke auf eine Farbe, um sie in den Finder zu laden.</div>
+
+      <div class="explore-pick-box" id="exploreBox" data-label="Filamente auswählen">
+        <div class="explore-desc-inner" data-t="explore_pick_hint">Mischungen verteilen die 4 AMS-Slots auf jede Auswahl deiner gewählten Filamente.</div>
+        <div class="explore-chips" id="exploreChips"></div>
+        <div class="explore-counter">
+          <span id="exploreCounter">Keine ausgewählt</span>
+          <button class="btn-explore-clear" onclick="clearExploreSelection()" data-t="explore_clear">Leeren</button>
+        </div>
+      </div>
+
+      <div class="explore-results-head">
+        <div class="res-label" style="margin:0;flex:1"><span data-t="explore_results_lbl">Mögliche Mischungen</span></div>
+        <span class="explore-count-badge" id="exploreCountBadge">0</span>
+      </div>
+      <div class="explore-hint" id="exploreHint" data-t="explore_hint">Klicke auf eine Farbe, um sie als Zielfarbe zu laden.</div>
+      <div class="explore-grid" id="exploreGrid"></div>
     </div>
   </div>
 </div>
@@ -530,12 +669,25 @@ const T = {
     help_title: 'So <span>funktioniert</span> es',
     help_dismiss: 'Verstanden',
     help_html: `
-      <p>Dieses Tool plant eine Farbmischung für den <a href="https://makerworld.com/en/models/460079-multi-color-filament-mixer" target="_blank" rel="noopener">MakerWorld Multi-Color Filament Mixer</a>. Dein AMS druckt 19 Schichten mit bis zu 4 Filamenten — das Auge mischt sie zu einer scheinbaren Farbe. Wähle eine Zielfarbe und das Tool sagt dir, was du laden sollst.</p>
-      <div class="help-step"><span class="help-num">1</span><div><b>Filamente wählen.</b> Alle 55 offiziellen Bambu Lab PLA Basic- und Matte-Farben sind vorinstalliert. Eigene Filamente fügst du über das Formular links hinzu — oder importierst eine JSON-Liste.</div></div>
-      <div class="help-step"><span class="help-num">2</span><div><b>Zielfarbe festlegen.</b> Nutze den Farbwähler oder gib einen Hex-Code (#RRGGBB) in das Feld oben ein.</div></div>
-      <div class="help-step"><span class="help-num">3</span><div><b>Ergebnis ansehen.</b> Das Tool berechnet automatisch die beste Kombination aus 1–4 Filamenten, gewichtet nach dem AMS-Schichtmuster, sobald du die Zielfarbe oder Filamente änderst.</div></div>
-      <p class="help-foot"><b>Ergebnis lesen:</b> 90 %+ ist exzellent · 70–89 % ist nah dran · unter 70 % bedeutet, dass deine Palette diese Farbe nicht ganz erreicht. Größere Palette = bessere Treffer.</p>
+      <p>Dieses Tool plant eine Farbmischung für den <a href="https://makerworld.com/en/models/460079-multi-color-filament-mixer" target="_blank" rel="noopener">MakerWorld Multi-Color Filament Mixer</a>. Dein AMS druckt 19 Schichten mit bis zu 4 Filamenten — das Auge mischt sie zu einer scheinbaren Farbe. Alle 55 offiziellen Bambu Lab PLA Basic- und Matte-Farben sind vorinstalliert; eigene Filamente fügst du über das Formular links hinzu.</p>
+      <div class="help-step"><span class="help-num">1</span><div><b>Farbe finden.</b> Wähle eine Zielfarbe — das Tool berechnet automatisch die beste Kombination aus 1–4 Filamenten deiner Palette und zeigt die genaue Slot-Belegung mit Treffergenauigkeit.</div></div>
+      <div class="help-step"><span class="help-num">2</span><div><b>Mischungen erkunden.</b> Wähle 2–20 Filamente und sieh jede eindeutige Farbe, die sie ergeben können. Klicke auf eine Farbe, um sie mit vorausgefüllter Slot-Belegung in den Finder zu laden.</div></div>
+      <p class="help-foot"><b>Zur Genauigkeit:</b> Das Mischmodell ist an echten Drucken kalibriert — dunkle Pigmente dominieren Mischungen überproportional, und Matte-PLA ist deckender als Basic. Treffer: 90 %+ exzellent · 70–89 % nah dran · unter 70 % bedeutet, dass deine Palette diese Farbe nicht erreicht.</p>
     `,
+    mode_find: 'Farbe finden',
+    mode_explore: 'Mischungen erkunden',
+    explore_title_a: 'Mischungen',
+    explore_title_b: 'erkunden',
+    explore_desc: 'Wähle 2–20 Filamente und sieh jede mögliche Mischung. Klicke auf eine Farbe, um sie in den Finder zu laden.',
+    explore_pick_hint: 'Mischungen verteilen die 4 AMS-Slots auf jede Auswahl deiner gewählten Filamente.',
+    explore_clear: 'Leeren',
+    explore_results_lbl: 'Mögliche Mischungen',
+    explore_hint: 'Klicke auf eine Farbe, um sie als Zielfarbe zu laden.',
+    explore_empty: 'Wähle mindestens 2 Filamente, um Mischungen zu sehen.',
+    toast_max_fils: n => `Maximal ${n} Filamente`,
+    explore_counter_zero: 'Keine ausgewählt',
+    explore_counter: n => `${n} ausgewählt`,
+    status_loaded_from_explore: '✓ Aus Mischungs-Explorer geladen.',
   },
   en: {
     brand_sub: 'AMS · 4 Slots · 19 Layers',
@@ -591,12 +743,25 @@ const T = {
     help_title: 'How it <span>works</span>',
     help_dismiss: 'Got it',
     help_html: `
-      <p>This tool plans a color mix for the <a href="https://makerworld.com/en/models/460079-multi-color-filament-mixer" target="_blank" rel="noopener">MakerWorld Multi-Color Filament Mixer</a>. Your AMS prints 19 layers using up to 4 filaments — the eye blends them into one apparent color. Pick a target and the tool tells you what to load.</p>
-      <div class="help-step"><span class="help-num">1</span><div><b>Choose filaments.</b> All 55 official Bambu Lab PLA Basic and Matte colors are pre-loaded. Add your own with the form on the left, or import a JSON list.</div></div>
-      <div class="help-step"><span class="help-num">2</span><div><b>Set the target color.</b> Use the color picker or paste a hex code (#RRGGBB) into the box at the top.</div></div>
-      <div class="help-step"><span class="help-num">3</span><div><b>See the result.</b> The tool automatically finds the best combination of 1–4 filaments, weighted by the AMS layer pattern, whenever you change the target color or your filament list.</div></div>
-      <p class="help-foot"><b>Reading the result:</b> 90 %+ is excellent · 70–89 % is close · below 70 % means your palette can't quite reach that color. A bigger palette = better matches.</p>
+      <p>This tool plans a color mix for the <a href="https://makerworld.com/en/models/460079-multi-color-filament-mixer" target="_blank" rel="noopener">MakerWorld Multi-Color Filament Mixer</a>. Your AMS prints 19 layers using up to 4 filaments — the eye blends them into one apparent color. All 55 official Bambu Lab PLA Basic and Matte colors are pre-loaded; add your own with the form on the left.</p>
+      <div class="help-step"><span class="help-num">1</span><div><b>Find Color.</b> Pick a target color — the tool automatically finds the best mix of 1–4 filaments from your palette and shows the exact slot assignment and match accuracy.</div></div>
+      <div class="help-step"><span class="help-num">2</span><div><b>Explore Mixes.</b> Pick 2–20 filaments and see every unique color they can blend into. Click any swatch to load it into Find Color with the slot assignment pre-filled.</div></div>
+      <p class="help-foot"><b>About accuracy:</b> The mixing model is calibrated against real prints — dark pigments dominate mixes disproportionately, and Matte PLA is more opaque than Basic. Match: 90 %+ is excellent · 70–89 % is close · below 70 % means your palette can't quite reach that color.</p>
     `,
+    mode_find: 'Find Color',
+    mode_explore: 'Explore Mixes',
+    explore_title_a: 'Explore',
+    explore_title_b: 'Mixes',
+    explore_desc: 'Pick 2–20 filaments and see every possible mix. Click a color to load it into the finder.',
+    explore_pick_hint: 'Mixes distribute the 4 AMS slots across any subset of your picks.',
+    explore_clear: 'Clear',
+    explore_results_lbl: 'Possible Mixes',
+    explore_hint: 'Click a color to load it as the target.',
+    explore_empty: 'Pick at least 2 filaments to see mixes.',
+    toast_max_fils: n => `Maximum ${n} filaments`,
+    explore_counter_zero: 'None selected',
+    explore_counter: n => `${n} selected`,
+    status_loaded_from_explore: '✓ Loaded from mix explorer.',
   },
   es: {
     brand_sub: 'AMS · 4 Ranuras · 19 Capas',
@@ -652,12 +817,25 @@ const T = {
     help_title: 'Cómo <span>funciona</span>',
     help_dismiss: 'Entendido',
     help_html: `
-      <p>Esta herramienta planifica una mezcla de color para el <a href="https://makerworld.com/en/models/460079-multi-color-filament-mixer" target="_blank" rel="noopener">MakerWorld Multi-Color Filament Mixer</a>. Tu AMS imprime 19 capas usando hasta 4 filamentos — el ojo los mezcla en un color aparente. Elige un objetivo y la herramienta te dice qué cargar.</p>
-      <div class="help-step"><span class="help-num">1</span><div><b>Elige los filamentos.</b> Los 55 colores oficiales de Bambu Lab PLA Basic y Matte vienen precargados. Añade los tuyos con el formulario de la izquierda, o importa una lista JSON.</div></div>
-      <div class="help-step"><span class="help-num">2</span><div><b>Establece el color objetivo.</b> Usa el selector de color o pega un código hex (#RRGGBB) en el cuadro superior.</div></div>
-      <div class="help-step"><span class="help-num">3</span><div><b>Ver el resultado.</b> La herramienta calcula automáticamente la mejor combinación de 1–4 filamentos, ponderada por el patrón de capas del AMS, cada vez que cambias el color objetivo o la lista de filamentos.</div></div>
-      <p class="help-foot"><b>Leer el resultado:</b> 90 %+ es excelente · 70–89 % es cercano · por debajo del 70 % significa que tu paleta no puede alcanzar ese color. Más paleta = mejores resultados.</p>
+      <p>Esta herramienta planifica una mezcla de color para el <a href="https://makerworld.com/en/models/460079-multi-color-filament-mixer" target="_blank" rel="noopener">MakerWorld Multi-Color Filament Mixer</a>. Tu AMS imprime 19 capas usando hasta 4 filamentos — el ojo los mezcla en un color aparente. Los 55 colores oficiales de Bambu Lab PLA Basic y Matte vienen precargados; añade los tuyos con el formulario de la izquierda.</p>
+      <div class="help-step"><span class="help-num">1</span><div><b>Buscar color.</b> Elige un color objetivo — la herramienta encuentra automáticamente la mejor mezcla de 1–4 filamentos de tu paleta y muestra la asignación exacta de ranuras y la precisión.</div></div>
+      <div class="help-step"><span class="help-num">2</span><div><b>Explorar mezclas.</b> Elige 2–20 filamentos y ve cada color único que pueden formar. Haz clic en un color para cargarlo en Buscar color con la asignación de ranuras ya rellenada.</div></div>
+      <p class="help-foot"><b>Sobre la precisión:</b> El modelo de mezcla está calibrado con impresiones reales — los pigmentos oscuros dominan las mezclas de forma desproporcionada, y el PLA Matte es más opaco que el Basic. Coincidencia: 90 %+ excelente · 70–89 % cercano · por debajo del 70 % tu paleta no alcanza ese color.</p>
     `,
+    mode_find: 'Buscar color',
+    mode_explore: 'Explorar mezclas',
+    explore_title_a: 'Explorar',
+    explore_title_b: 'mezclas',
+    explore_desc: 'Elige 2–20 filamentos y ve todas las mezclas posibles. Haz clic en un color para cargarlo en el buscador.',
+    explore_pick_hint: 'Las mezclas reparten las 4 ranuras AMS entre cualquier subconjunto de tus elecciones.',
+    explore_clear: 'Limpiar',
+    explore_results_lbl: 'Mezclas posibles',
+    explore_hint: 'Haz clic en un color para cargarlo como objetivo.',
+    explore_empty: 'Elige al menos 2 filamentos para ver mezclas.',
+    toast_max_fils: n => `Máximo ${n} filamentos`,
+    explore_counter_zero: 'Ninguno seleccionado',
+    explore_counter: n => `${n} seleccionado${n === 1 ? '' : 's'}`,
+    status_loaded_from_explore: '✓ Cargado desde el explorador de mezclas.',
   },
   fr: {
     brand_sub: 'AMS · 4 Slots · 19 Couches',
@@ -713,12 +891,25 @@ const T = {
     help_title: 'Comment ça <span>marche</span>',
     help_dismiss: 'Compris',
     help_html: `
-      <p>Cet outil planifie un mélange de couleur pour le <a href="https://makerworld.com/en/models/460079-multi-color-filament-mixer" target="_blank" rel="noopener">MakerWorld Multi-Color Filament Mixer</a>. Votre AMS imprime 19 couches avec jusqu'à 4 filaments — l'œil les mélange en une couleur apparente. Choisissez une cible et l'outil vous indique quoi charger.</p>
-      <div class="help-step"><span class="help-num">1</span><div><b>Choisir les filaments.</b> Les 55 couleurs officielles Bambu Lab PLA Basic et Matte sont préchargées. Ajoutez les vôtres avec le formulaire à gauche, ou importez une liste JSON.</div></div>
-      <div class="help-step"><span class="help-num">2</span><div><b>Définir la couleur cible.</b> Utilisez le sélecteur de couleur ou collez un code hex (#RRGGBB) dans la case en haut.</div></div>
-      <div class="help-step"><span class="help-num">3</span><div><b>Voir le résultat.</b> L'outil calcule automatiquement la meilleure combinaison de 1 à 4 filaments, pondérée par le motif de couches de l'AMS, dès que vous modifiez la couleur cible ou la liste de filaments.</div></div>
-      <p class="help-foot"><b>Lire le résultat :</b> 90 %+ est excellent · 70–89 % est proche · en dessous de 70 % signifie que votre palette ne peut pas atteindre cette couleur. Plus de couleurs = meilleurs résultats.</p>
+      <p>Cet outil planifie un mélange de couleur pour le <a href="https://makerworld.com/en/models/460079-multi-color-filament-mixer" target="_blank" rel="noopener">MakerWorld Multi-Color Filament Mixer</a>. Votre AMS imprime 19 couches avec jusqu'à 4 filaments — l'œil les mélange en une couleur apparente. Les 55 couleurs officielles Bambu Lab PLA Basic et Matte sont préchargées ; ajoutez les vôtres avec le formulaire à gauche.</p>
+      <div class="help-step"><span class="help-num">1</span><div><b>Trouver la couleur.</b> Choisissez une couleur cible — l'outil trouve automatiquement le meilleur mélange de 1 à 4 filaments de votre palette et affiche l'assignation exacte des slots et la précision.</div></div>
+      <div class="help-step"><span class="help-num">2</span><div><b>Explorer les mélanges.</b> Choisissez 2 à 20 filaments et voyez chaque couleur unique qu'ils peuvent former. Cliquez sur une couleur pour la charger dans Trouver la couleur avec l'assignation des slots déjà remplie.</div></div>
+      <p class="help-foot"><b>À propos de la précision :</b> Le modèle de mélange est calibré sur de vraies impressions — les pigments foncés dominent les mélanges de manière disproportionnée, et le PLA Matte est plus opaque que le Basic. Correspondance : 90 %+ excellent · 70–89 % proche · en dessous de 70 % votre palette ne peut pas atteindre cette couleur.</p>
     `,
+    mode_find: 'Trouver couleur',
+    mode_explore: 'Explorer mélanges',
+    explore_title_a: 'Explorer',
+    explore_title_b: 'les mélanges',
+    explore_desc: 'Choisissez 2–20 filaments et voyez tous les mélanges possibles. Cliquez sur une couleur pour la charger dans le finder.',
+    explore_pick_hint: 'Les mélanges répartissent les 4 slots AMS entre tout sous-ensemble de vos choix.',
+    explore_clear: 'Effacer',
+    explore_results_lbl: 'Mélanges possibles',
+    explore_hint: 'Cliquez sur une couleur pour la charger comme cible.',
+    explore_empty: 'Choisissez au moins 2 filaments pour voir les mélanges.',
+    toast_max_fils: n => `Maximum ${n} filaments`,
+    explore_counter_zero: 'Aucun sélectionné',
+    explore_counter: n => `${n} sélectionné${n === 1 ? '' : 's'}`,
+    status_loaded_from_explore: '✓ Chargé depuis l\'explorateur de mélanges.',
   },
   it: {
     brand_sub: 'AMS · 4 Slot · 19 Layer',
@@ -774,12 +965,25 @@ const T = {
     help_title: 'Come <span>funziona</span>',
     help_dismiss: 'Capito',
     help_html: `
-      <p>Questo strumento pianifica una miscela di colori per il <a href="https://makerworld.com/en/models/460079-multi-color-filament-mixer" target="_blank" rel="noopener">MakerWorld Multi-Color Filament Mixer</a>. Il tuo AMS stampa 19 layer usando fino a 4 filamenti — l'occhio li mescola in un colore apparente. Scegli un target e lo strumento ti dice cosa caricare.</p>
-      <div class="help-step"><span class="help-num">1</span><div><b>Scegli i filamenti.</b> I 55 colori ufficiali Bambu Lab PLA Basic e Matte sono precaricati. Aggiungi i tuoi con il modulo a sinistra o importa una lista JSON.</div></div>
-      <div class="help-step"><span class="help-num">2</span><div><b>Imposta il colore target.</b> Usa il selettore di colore o incolla un codice hex (#RRGGBB) nella casella in alto.</div></div>
-      <div class="help-step"><span class="help-num">3</span><div><b>Vedi il risultato.</b> Lo strumento calcola automaticamente la migliore combinazione di 1–4 filamenti, ponderata dal pattern di layer dell'AMS, ogni volta che cambi il colore target o la lista di filamenti.</div></div>
-      <p class="help-foot"><b>Leggere il risultato:</b> 90 %+ è eccellente · 70–89 % è vicino · sotto il 70 % significa che la tua palette non raggiunge quel colore. Più filamenti = match migliori.</p>
+      <p>Questo strumento pianifica una miscela di colori per il <a href="https://makerworld.com/en/models/460079-multi-color-filament-mixer" target="_blank" rel="noopener">MakerWorld Multi-Color Filament Mixer</a>. Il tuo AMS stampa 19 layer usando fino a 4 filamenti — l'occhio li mescola in un colore apparente. I 55 colori ufficiali Bambu Lab PLA Basic e Matte sono precaricati; aggiungi i tuoi con il modulo a sinistra.</p>
+      <div class="help-step"><span class="help-num">1</span><div><b>Trova colore.</b> Scegli un colore target — lo strumento trova automaticamente la migliore miscela di 1–4 filamenti dalla tua palette e mostra l'assegnazione esatta degli slot e la precisione.</div></div>
+      <div class="help-step"><span class="help-num">2</span><div><b>Esplora miscele.</b> Scegli 2–20 filamenti e vedi ogni colore unico che possono formare. Clicca su un colore per caricarlo in Trova colore con l'assegnazione degli slot già compilata.</div></div>
+      <p class="help-foot"><b>Sulla precisione:</b> Il modello di miscelazione è calibrato su stampe reali — i pigmenti scuri dominano le miscele in modo sproporzionato, e il PLA Matte è più opaco del Basic. Match: 90 %+ eccellente · 70–89 % vicino · sotto il 70 % la tua palette non raggiunge quel colore.</p>
     `,
+    mode_find: 'Trova colore',
+    mode_explore: 'Esplora miscele',
+    explore_title_a: 'Esplora',
+    explore_title_b: 'miscele',
+    explore_desc: 'Scegli 2–20 filamenti e vedi tutte le miscele possibili. Clicca su un colore per caricarlo nel finder.',
+    explore_pick_hint: 'Le miscele distribuiscono i 4 slot AMS tra qualsiasi sottoinsieme delle tue scelte.',
+    explore_clear: 'Pulisci',
+    explore_results_lbl: 'Miscele possibili',
+    explore_hint: 'Clicca su un colore per caricarlo come target.',
+    explore_empty: 'Scegli almeno 2 filamenti per vedere le miscele.',
+    toast_max_fils: n => `Massimo ${n} filamenti`,
+    explore_counter_zero: 'Nessuno selezionato',
+    explore_counter: n => `${n} selezionato${n === 1 ? '' : 'i'}`,
+    status_loaded_from_explore: '✓ Caricato dall\'esploratore di miscele.',
   },
   pt: {
     brand_sub: 'AMS · 4 Slots · 19 Camadas',
@@ -835,12 +1039,25 @@ const T = {
     help_title: 'Como <span>funciona</span>',
     help_dismiss: 'Entendi',
     help_html: `
-      <p>Esta ferramenta planeja uma mistura de cor para o <a href="https://makerworld.com/en/models/460079-multi-color-filament-mixer" target="_blank" rel="noopener">MakerWorld Multi-Color Filament Mixer</a>. Sua AMS imprime 19 camadas usando até 4 filamentos — o olho os mistura em uma cor aparente. Escolha um alvo e a ferramenta diz o que carregar.</p>
-      <div class="help-step"><span class="help-num">1</span><div><b>Escolha os filamentos.</b> As 55 cores oficiais Bambu Lab PLA Basic e Matte vêm pré-carregadas. Adicione os seus com o formulário à esquerda, ou importe uma lista JSON.</div></div>
-      <div class="help-step"><span class="help-num">2</span><div><b>Defina a cor alvo.</b> Use o seletor de cor ou cole um código hex (#RRGGBB) na caixa no topo.</div></div>
-      <div class="help-step"><span class="help-num">3</span><div><b>Veja o resultado.</b> A ferramenta calcula automaticamente a melhor combinação de 1–4 filamentos, ponderada pelo padrão de camadas da AMS, sempre que você muda a cor alvo ou a lista de filamentos.</div></div>
-      <p class="help-foot"><b>Lendo o resultado:</b> 90 %+ é excelente · 70–89 % é próximo · abaixo de 70 % significa que sua paleta não alcança essa cor. Mais filamentos = melhores resultados.</p>
+      <p>Esta ferramenta planeja uma mistura de cor para o <a href="https://makerworld.com/en/models/460079-multi-color-filament-mixer" target="_blank" rel="noopener">MakerWorld Multi-Color Filament Mixer</a>. Sua AMS imprime 19 camadas usando até 4 filamentos — o olho os mistura em uma cor aparente. As 55 cores oficiais Bambu Lab PLA Basic e Matte vêm pré-carregadas; adicione as suas com o formulário à esquerda.</p>
+      <div class="help-step"><span class="help-num">1</span><div><b>Encontrar cor.</b> Escolha uma cor alvo — a ferramenta encontra automaticamente a melhor mistura de 1–4 filamentos da sua paleta e mostra a atribuição exata dos slots e a precisão.</div></div>
+      <div class="help-step"><span class="help-num">2</span><div><b>Explorar misturas.</b> Escolha 2–20 filamentos e veja cada cor única que podem formar. Clique em uma cor para carregá-la em Encontrar cor com a atribuição dos slots já preenchida.</div></div>
+      <p class="help-foot"><b>Sobre a precisão:</b> O modelo de mistura é calibrado em impressões reais — pigmentos escuros dominam as misturas de forma desproporcional, e o PLA Matte é mais opaco que o Basic. Correspondência: 90 %+ excelente · 70–89 % próximo · abaixo de 70 % sua paleta não alcança essa cor.</p>
     `,
+    mode_find: 'Encontrar cor',
+    mode_explore: 'Explorar misturas',
+    explore_title_a: 'Explorar',
+    explore_title_b: 'misturas',
+    explore_desc: 'Escolha 2–20 filamentos e veja todas as misturas possíveis. Clique em uma cor para carregá-la no finder.',
+    explore_pick_hint: 'As misturas distribuem os 4 slots AMS entre qualquer subconjunto das suas escolhas.',
+    explore_clear: 'Limpar',
+    explore_results_lbl: 'Misturas possíveis',
+    explore_hint: 'Clique em uma cor para carregá-la como alvo.',
+    explore_empty: 'Escolha pelo menos 2 filamentos para ver misturas.',
+    toast_max_fils: n => `Máximo ${n} filamentos`,
+    explore_counter_zero: 'Nenhum selecionado',
+    explore_counter: n => `${n} selecionado${n === 1 ? '' : 's'}`,
+    status_loaded_from_explore: '✓ Carregado do explorador de misturas.',
   },
   pl: {
     brand_sub: 'AMS · 4 Sloty · 19 Warstw',
@@ -896,12 +1113,25 @@ const T = {
     help_title: 'Jak to <span>działa</span>',
     help_dismiss: 'Rozumiem',
     help_html: `
-      <p>To narzędzie planuje mieszankę kolorów dla <a href="https://makerworld.com/en/models/460079-multi-color-filament-mixer" target="_blank" rel="noopener">MakerWorld Multi-Color Filament Mixer</a>. Twój AMS drukuje 19 warstw używając do 4 filamentów — oko miesza je w jeden pozorny kolor. Wybierz kolor docelowy, a narzędzie powie ci, co załadować.</p>
-      <div class="help-step"><span class="help-num">1</span><div><b>Wybierz filamenty.</b> Wszystkie 55 oficjalnych kolorów Bambu Lab PLA Basic i Matte jest wstępnie załadowanych. Dodaj własne za pomocą formularza po lewej lub zaimportuj listę JSON.</div></div>
-      <div class="help-step"><span class="help-num">2</span><div><b>Ustaw kolor docelowy.</b> Użyj próbnika kolorów lub wklej kod hex (#RRGGBB) w polu u góry.</div></div>
-      <div class="help-step"><span class="help-num">3</span><div><b>Zobacz wynik.</b> Narzędzie automatycznie znajduje najlepszą kombinację 1–4 filamentów, ważoną wzorcem warstw AMS, gdy tylko zmienisz kolor docelowy lub listę filamentów.</div></div>
-      <p class="help-foot"><b>Odczyt wyniku:</b> 90 %+ to doskonałe · 70–89 % to bliskie · poniżej 70 % oznacza, że twoja paleta nie sięga tego koloru. Większa paleta = lepsze dopasowanie.</p>
+      <p>To narzędzie planuje mieszankę kolorów dla <a href="https://makerworld.com/en/models/460079-multi-color-filament-mixer" target="_blank" rel="noopener">MakerWorld Multi-Color Filament Mixer</a>. Twój AMS drukuje 19 warstw używając do 4 filamentów — oko miesza je w jeden pozorny kolor. Wszystkie 55 oficjalnych kolorów Bambu Lab PLA Basic i Matte jest wstępnie załadowanych; dodaj własne za pomocą formularza po lewej.</p>
+      <div class="help-step"><span class="help-num">1</span><div><b>Znajdź kolor.</b> Wybierz kolor docelowy — narzędzie automatycznie znajduje najlepszą mieszankę 1–4 filamentów z twojej palety i pokazuje dokładne przypisanie slotów oraz dokładność dopasowania.</div></div>
+      <div class="help-step"><span class="help-num">2</span><div><b>Eksploruj mieszanki.</b> Wybierz 2–20 filamentów i zobacz każdy unikalny kolor, który mogą utworzyć. Kliknij kolor, aby załadować go do Znajdź kolor z już wypełnionym przypisaniem slotów.</div></div>
+      <p class="help-foot"><b>O dokładności:</b> Model mieszania jest skalibrowany na rzeczywistych wydrukach — ciemne pigmenty dominują mieszanki nieproporcjonalnie, a PLA Matte jest bardziej nieprzezroczysty niż Basic. Dopasowanie: 90 %+ doskonałe · 70–89 % bliskie · poniżej 70 % twoja paleta nie sięga tego koloru.</p>
     `,
+    mode_find: 'Znajdź kolor',
+    mode_explore: 'Eksploruj mieszanki',
+    explore_title_a: 'Eksploruj',
+    explore_title_b: 'mieszanki',
+    explore_desc: 'Wybierz 2–20 filamentów i zobacz wszystkie możliwe mieszanki. Kliknij kolor, aby załadować go do wyszukiwarki.',
+    explore_pick_hint: 'Mieszanki rozdzielają 4 sloty AMS między dowolny podzbiór twoich wyborów.',
+    explore_clear: 'Wyczyść',
+    explore_results_lbl: 'Możliwe mieszanki',
+    explore_hint: 'Kliknij kolor, aby załadować go jako docelowy.',
+    explore_empty: 'Wybierz co najmniej 2 filamenty, aby zobaczyć mieszanki.',
+    toast_max_fils: n => `Maksymalnie ${n} filamentów`,
+    explore_counter_zero: 'Nic nie wybrano',
+    explore_counter: n => `Wybrano: ${n}`,
+    status_loaded_from_explore: '✓ Załadowano z eksploratora mieszanek.',
   },
   zh: {
     brand_sub: 'AMS · 4 槽位 · 19 层',
@@ -957,12 +1187,25 @@ const T = {
     help_title: '<span>使用</span>说明',
     help_dismiss: '知道了',
     help_html: `
-      <p>此工具为 <a href="https://makerworld.com/en/models/460079-multi-color-filament-mixer" target="_blank" rel="noopener">MakerWorld 多色耗材混合器</a> 规划配色方案。AMS 使用最多 4 种耗材打印 19 层 — 肉眼会将它们混合成一种表观颜色。选择目标颜色，工具将告诉你应装载哪些耗材。</p>
-      <div class="help-step"><span class="help-num">1</span><div><b>选择耗材。</b>已预加载 Bambu Lab PLA Basic 和 Matte 全部 55 种官方颜色。可通过左侧表单添加自定义耗材，或导入 JSON 列表。</div></div>
-      <div class="help-step"><span class="help-num">2</span><div><b>设置目标颜色。</b>使用取色器，或在顶部输入框中粘贴十六进制颜色代码 (#RRGGBB)。</div></div>
-      <div class="help-step"><span class="help-num">3</span><div><b>查看结果。</b>每当你更改目标颜色或耗材列表时，工具会自动按 AMS 层模式加权，搜索 1–4 种耗材的最佳组合。</div></div>
-      <p class="help-foot"><b>结果解读：</b>90 %+ 优秀 · 70–89 % 接近 · 低于 70 % 表示你的调色板无法精确匹配此颜色。耗材越多 = 匹配越好。</p>
+      <p>此工具为 <a href="https://makerworld.com/en/models/460079-multi-color-filament-mixer" target="_blank" rel="noopener">MakerWorld 多色耗材混合器</a> 规划配色方案。AMS 使用最多 4 种耗材打印 19 层 — 肉眼会将它们混合成一种表观颜色。已预加载 Bambu Lab PLA Basic 和 Matte 全部 55 种官方颜色；可通过左侧表单添加自定义耗材。</p>
+      <div class="help-step"><span class="help-num">1</span><div><b>查找颜色。</b>选择目标颜色 — 工具会自动从你的调色板中查找 1–4 种耗材的最佳组合，并显示精确的槽位分配和匹配精度。</div></div>
+      <div class="help-step"><span class="help-num">2</span><div><b>探索配色。</b>选择 2–20 种耗材，查看它们可以形成的每种独特颜色。点击任意色块将其加载到查找颜色，槽位分配已预先填充。</div></div>
+      <p class="help-foot"><b>关于精度：</b>混合模型已根据实际打印校准 — 深色颜料对混合的影响不成比例，Matte PLA 比 Basic 更不透明。匹配度：90 %+ 优秀 · 70–89 % 接近 · 低于 70 % 表示你的调色板无法达到此颜色。</p>
     `,
+    mode_find: '查找颜色',
+    mode_explore: '探索配色',
+    explore_title_a: '探索',
+    explore_title_b: '配色',
+    explore_desc: '选择 2–20 种耗材，查看所有可能的混合效果。点击颜色将其加载到查找器中。',
+    explore_pick_hint: '混合会将 4 个 AMS 槽位分配给所选耗材的任意子集。',
+    explore_clear: '清空',
+    explore_results_lbl: '可能的配色',
+    explore_hint: '点击颜色将其作为目标颜色加载。',
+    explore_empty: '至少选择 2 种耗材以查看混合。',
+    toast_max_fils: n => `最多 ${n} 种耗材`,
+    explore_counter_zero: '未选择',
+    explore_counter: n => `已选 ${n} 种`,
+    status_loaded_from_explore: '✓ 已从配色探索器加载。',
   }
 };
 
@@ -1032,6 +1275,8 @@ function applyTranslations() {
   });
   document.getElementById('pageTitle').innerHTML = t('page_title');
   document.getElementById('targetBox').setAttribute('data-label', t('target_label'));
+  const exploreBox = document.getElementById('exploreBox');
+  if (exploreBox) exploreBox.setAttribute('data-label', t('my_filaments'));
   if (document.getElementById('helpTitle')) applyHelpTranslations();
 }
 
@@ -1304,6 +1549,13 @@ function renderFilamentList() {
       </div>
       <button class="fil-del" onclick="deleteFilament(${f.id})">×</button>
     </div>`).join('');
+  // Keep explore mode in sync when the palette changes.
+  if (currentMode === 'explore') {
+    // Drop any explore selections that no longer exist in the palette.
+    exploreSelection = exploreSelection.filter(id => filaments.some(f => f.id === id));
+    renderExploreChips();
+    renderExploreGrid();
+  }
 }
 
 // ── COLOR MATH ────────────────────────────────────────────────────
@@ -1386,15 +1638,48 @@ function getColorName(hex) {
 }
 
 // ── COLOR MIXING MODEL ────────────────────────────────────────────
-// We mix using Kubelka-Munk pigment theory instead of naive linear RGB
-// averaging. Real filament layers are slightly translucent, so light
-// bouncing between adjacent layers gets disproportionately absorbed by
-// dark pigments — black dominates a mix far beyond its surface area
-// fraction. K-M is the standard model for this and matches what you
-// actually see on the printed mixer object.
+// Hybrid of weighted linear-light averaging and Kubelka-Munk pigment
+// mixing, blended by the darkest filament's luminance.
 //
-// Per channel: convert sRGB → linear reflectance → K/S → weighted-mix
-// K/S → back to reflectance → sRGB.
+// Two mix regimes observed in real prints of the MakerWorld mixer:
+//
+//  * Light / medium-light mixes (nothing darker than ~L=0.25) blend
+//    roughly linearly in linear-light space. E.g. 2 white + 1 yellow +
+//    1 pink prints as peach, which is what linear-light predicts.
+//
+//  * Mixes with a truly dark filament (black, dark blue, dark red,
+//    chocolate brown, etc.) are heavily dominated by that filament —
+//    far more than its layer share suggests. E.g. 3 white + 1 black
+//    prints as a very dark gray (#1B232C), not a medium gray. That
+//    matches Kubelka-Munk pigment mixing, which handles the extra
+//    absorption from light bouncing between layers and getting eaten
+//    by nearby dark pigment.
+//
+// We compute BOTH predictions and blend them in linear-light space
+// using an alpha that depends on the darkest filament in the mix:
+//   alpha = 1          when min luminance ≤ DARK_FULL_L (pure K-M)
+//   alpha = 0          when min luminance ≥ LIGHT_FULL_L (pure linear)
+//   alpha = smooth interpolation in between
+//
+// The linear path also keeps a mild darkness boost that helps for
+// mid-dark filaments outside the K-M-takeover zone.
+const DARK_BOOST = 2;
+const DARK_POWER = 3;
+// Alpha-blend thresholds for K-M vs linear-light. Fit against printed-sample
+// anchor data: 3W+1B, 3SP+1B, 3Y+1DR, 3Y+1MB, and a 4-filament mix.
+const DARK_FULL_L  = 0.12;  // anything this dark forces full K-M
+const LIGHT_FULL_L = 0.60;  // nothing darker than this → full linear
+const KS_FLOOR = 0.005;     // real "black" PLA still reflects ~0.5%
+
+// Matte PLA has much denser pigment loading than the nominal hex suggests —
+// a single Matte layer absorbs noticeably more light than K-M with the
+// published hex would predict. We multiply each Matte filament's K/S by
+// this factor in the K-M path. Set to 1 to disable.
+const MATTE_KS_MULTIPLIER = 2;
+function isMatteFilament(brand) {
+  return /matte/i.test(brand || '');
+}
+
 function srgb2lin(v) {
   const x = v / 255;
   return x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
@@ -1404,36 +1689,76 @@ function lin2srgb(L) {
   const x = c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1/2.4) - 0.055;
   return x * 255;
 }
-// Real-world black PLA still reflects ~0.5% — flooring here keeps the
-// K/S equation from diverging at pure-black input (#000000).
-const KS_FLOOR = 0.005;
+function luminance(linRgb) {
+  // Rec.709 in linear-light space.
+  return 0.2126*linRgb[0] + 0.7152*linRgb[1] + 0.0722*linRgb[2];
+}
+function darknessBoost(L) {
+  return 1 + DARK_BOOST * (1 - L) ** DARK_POWER;
+}
+// Kubelka-Munk K/S function and its inverse.
 function ks(R) {
   const r = Math.max(R, KS_FLOOR);
   return (1 - r) ** 2 / (2 * r);
 }
 function ksInv(x) {
-  // Inverse of K/S = (1-R)^2 / (2R), choosing the root in [0,1].
   return 1 + x - Math.sqrt(x * (x + 2));
 }
 
 function computeMix(asgn, fils) {
   // Group total layer count per filament, then iterate in filament-index
-  // order. Doing the K/S sum in this fixed order (rather than slot order)
-  // keeps the result bit-identical for arrangements that produce the
-  // same blend, so the adjacency tiebreaker can still use strict equality.
+  // order. That fixed order keeps the result bit-identical for different
+  // slot arrangements that produce the same blend, so the adjacency
+  // tiebreaker can still use strict equality on the color distance.
   const filLayers = {};
   for (const [slot, idx] of Object.entries(asgn)) {
     filLayers[idx] = (filLayers[idx] || 0) + SLOT_LAYERS[+slot];
   }
   const indices = Object.keys(filLayers).map(Number).sort((a, b) => a - b);
+
+  // Per-filament linear RGB, luminance, boost, and Matte K-M scale.
+  const fData = indices.map(idx => {
+    const lin = fils[idx].rgb.map(srgb2lin);
+    const L = luminance(lin);
+    const ksScale = isMatteFilament(fils[idx].brand) ? MATTE_KS_MULTIPLIER : 1;
+    return { idx, lin, L, boost: darknessBoost(L), ksScale };
+  });
+
+  // Blend factor based on the darkest filament actually used.
+  const minL = Math.min(...fData.map(f => f.L));
+  let alpha;
+  if (minL <= DARK_FULL_L) alpha = 1;
+  else if (minL >= LIGHT_FULL_L) alpha = 0;
+  else alpha = (LIGHT_FULL_L - minL) / (LIGHT_FULL_L - DARK_FULL_L);
+
+  // Linear-light path with darkness boost.
+  let totalW = 0;
+  for (const f of fData) totalW += filLayers[f.idx] * f.boost;
+  const linMix = [0, 0, 0];
+  for (let ch = 0; ch < 3; ch++) {
+    let sum = 0;
+    for (const f of fData) sum += filLayers[f.idx] * f.boost * f.lin[ch];
+    linMix[ch] = sum / totalW;
+  }
+
+  // Kubelka-Munk path (only compute if the blend actually uses it).
+  // Matte filaments get their K/S multiplied — their denser pigment load
+  // absorbs more per layer than the hex alone would predict.
+  const kmMix = [0, 0, 0];
+  if (alpha > 0) {
+    for (let ch = 0; ch < 3; ch++) {
+      let sumKS = 0;
+      for (const f of fData) {
+        sumKS += filLayers[f.idx] * f.ksScale * ks(f.lin[ch]);
+      }
+      kmMix[ch] = ksInv(sumKS / TOTAL_LAYERS);
+    }
+  }
+
+  // Blend in linear-light space and convert back to sRGB.
   const out = [0, 0, 0];
   for (let ch = 0; ch < 3; ch++) {
-    let mixedKS = 0;
-    for (const idx of indices) {
-      mixedKS += filLayers[idx] * ks(srgb2lin(fils[idx].rgb[ch]));
-    }
-    mixedKS /= TOTAL_LAYERS;
-    out[ch] = lin2srgb(ksInv(mixedKS));
+    out[ch] = lin2srgb(alpha * kmMix[ch] + (1 - alpha) * linMix[ch]);
   }
   return out;
 }
@@ -1701,6 +2026,252 @@ function render(data, targetHex) {
     </div>`
   ).join('');
   document.getElementById('result').style.display='block';
+}
+
+// ── MODE SWITCHING ────────────────────────────────────────────────
+let currentMode = 'find';
+let exploreSelection = []; // array of filament ids
+
+function setMode(mode) {
+  currentMode = mode;
+  document.querySelectorAll('.mode-tab').forEach(b =>
+    b.classList.toggle('active', b.getAttribute('data-mode') === mode));
+  document.getElementById('findSection').classList.toggle('hide', mode !== 'find');
+  document.getElementById('exploreSection').classList.toggle('hide', mode !== 'explore');
+  if (mode === 'explore') {
+    renderExploreChips();
+    renderExploreGrid();
+  }
+}
+
+// ── EXPLORE MODE ──────────────────────────────────────────────────
+// Soft cap on the number of filaments the explorer will enumerate from.
+// Higher values produce grids that are unreadably large and start to feel
+// sluggish to compute, so we stop accepting new selections past this.
+const EXPLORE_MAX = 20;
+
+// Minimum RGB-Euclidean distance between any two swatches shown in the
+// explore grid. A greedy pass after enumeration drops any mix that's
+// within this distance of an already-kept one. Bigger values thin the
+// grid more aggressively.
+//   0  = no filter (show every unique hex)
+//   5  = basically invisible duplicates only
+//   15 = perceptually similar duplicates
+//   30 = clearly similar colors
+const EXPLORE_DEDUPE_DIST = 15;
+
+function renderExploreChips() {
+  const el = document.getElementById('exploreChips');
+  if (!filaments.length) {
+    el.innerHTML = `<div class="no-fils" style="color:var(--muted);width:100%;text-align:center">${t('no_filaments')}</div>`;
+    return;
+  }
+  el.innerHTML = filaments.map(f => {
+    const sel = exploreSelection.includes(f.id);
+    return `<div class="explore-chip ${sel ? 'selected' : ''}" onclick="toggleExploreFilament(${f.id})">
+      <div class="ec-dot" style="background:${f.hex}"></div>
+      <span>${f.color_name}</span>
+    </div>`;
+  }).join('');
+  const n = exploreSelection.length;
+  document.getElementById('exploreCounter').textContent =
+    n === 0 ? t('explore_counter_zero') : t('explore_counter', n);
+}
+
+function toggleExploreFilament(id) {
+  const idx = exploreSelection.indexOf(id);
+  if (idx >= 0) {
+    exploreSelection.splice(idx, 1);
+  } else {
+    if (exploreSelection.length >= EXPLORE_MAX) {
+      showToast(t('toast_max_fils', EXPLORE_MAX));
+      return;
+    }
+    exploreSelection.push(id);
+  }
+  renderExploreChips();
+  renderExploreGrid();
+}
+
+function clearExploreSelection() {
+  exploreSelection = [];
+  renderExploreChips();
+  renderExploreGrid();
+}
+
+// Convert hex to HSL (for sorting the grid by hue then lightness).
+function hexToHsl(hex) {
+  const [r0,g0,b0] = hexToRgb(hex);
+  const r = r0/255, g = g0/255, b = b0/255;
+  const max = Math.max(r,g,b), min = Math.min(r,g,b);
+  const l = (max + min) / 2;
+  if (max === min) return [0, 0, l];
+  const d = max - min;
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  let h = 0;
+  if (max === r) h = ((g - b) / d + (g < b ? 6 : 0));
+  else if (max === g) h = ((b - r) / d + 2);
+  else h = ((r - g) / d + 4);
+  return [h * 60, s, l];
+}
+
+// Enumerate every distinct mix producible from the user's selection. Any
+// 1 to min(4,N) of the selected filaments may actually appear in the
+// 4 slots — a selected filament can also take zero slots, so the grid
+// shows what you'd get from "any subset" of the picks, not just all-used.
+// We iterate k-subsets × surjective slot assignments onto k filaments
+// so the cost scales with the number of distinct mixes (~N·(N+1)(N+2)/2)
+// rather than N^4, which keeps it fast up to ~30 filaments.
+function enumerateExploreMixes() {
+  const selected = exploreSelection
+    .map(id => filaments.find(f => f.id === id))
+    .filter(Boolean);
+  if (selected.length < 1) return { mixes: [], selected };
+
+  const N = selected.length;
+  const fils = selected.map(f => ({ ...f, rgb: hexToRgb(f.hex) }));
+  const seen = new Map();
+  const indices = Array.from({ length: N }, (_, i) => i);
+
+  // k starts at 2 so we skip the trivial "one filament in all four slots"
+  // mixes — those are just the filament's own color and clutter the grid.
+  for (let k = 2; k <= Math.min(4, N); k++) {
+    for (const combo of combinations(indices, k)) {
+      // combo is a sorted list of k global filament indices.
+      // allAssignments(k) yields slot→localIdx maps that use all k.
+      for (const localAsgn of allAssignments(k)) {
+        const asgn = {
+          1: combo[localAsgn[1]],
+          2: combo[localAsgn[2]],
+          3: combo[localAsgn[3]],
+          4: combo[localAsgn[4]],
+        };
+        const mixed = computeMix(asgn, fils);
+        const rgbInt = mixed.map(Math.round);
+        const hex = rgbToHex(...rgbInt);
+        const adj = adjacencyPenalty(asgn);
+        const existing = seen.get(hex);
+        if (!existing || adj < existing.adj) {
+          const counts = new Array(N).fill(0);
+          for (let s = 1; s <= 4; s++) counts[asgn[s]]++;
+          seen.set(hex, { asgn, adj, hex, rgb: rgbInt, counts });
+        }
+      }
+    }
+  }
+
+  let mixes = [...seen.values()];
+  mixes.sort((a, b) => {
+    const [ha,,la] = hexToHsl(a.hex);
+    const [hb,,lb] = hexToHsl(b.hex);
+    if (Math.abs(ha - hb) > 2) return ha - hb;
+    return la - lb;
+  });
+
+  // Greedy perceptual-distance filter: walk the sorted list and drop any
+  // mix within EXPLORE_DEDUPE_DIST of an already-kept one. Keeping the
+  // first in sorted order favors a hue-spread grid; because we sort before
+  // filtering, the kept swatches stay evenly distributed.
+  if (EXPLORE_DEDUPE_DIST > 0) {
+    const t2 = EXPLORE_DEDUPE_DIST * EXPLORE_DEDUPE_DIST;
+    const kept = [];
+    for (const m of mixes) {
+      let dup = false;
+      for (const k of kept) {
+        const dr = m.rgb[0] - k.rgb[0];
+        const dg = m.rgb[1] - k.rgb[1];
+        const db = m.rgb[2] - k.rgb[2];
+        if (dr*dr + dg*dg + db*db < t2) { dup = true; break; }
+      }
+      if (!dup) kept.push(m);
+    }
+    mixes = kept;
+  }
+
+  return { mixes, selected: fils };
+}
+
+function renderExploreGrid() {
+  const { mixes, selected } = enumerateExploreMixes();
+  const grid = document.getElementById('exploreGrid');
+  const badge = document.getElementById('exploreCountBadge');
+  const hint = document.getElementById('exploreHint');
+
+  if (exploreSelection.length < 2) {
+    grid.innerHTML = `<div class="explore-empty" style="grid-column:1/-1">${t('explore_empty')}</div>`;
+    badge.textContent = '0';
+    hint.style.display = 'none';
+    return;
+  }
+
+  badge.textContent = mixes.length;
+  hint.style.display = '';
+  window._exploreMixes = mixes;
+  window._exploreMixFils = selected;
+
+  grid.innerHTML = mixes.map((m, i) => {
+    // Build a compact ratio label like "2:1:1" sorted by count desc
+    const parts = m.counts
+      .map((c, j) => ({c, name: selected[j].color_name}))
+      .filter(x => x.c > 0)
+      .sort((x, y) => y.c - x.c);
+    const ratio = parts.map(p => p.c).join(':');
+    const tooltip = `${m.hex} · ${parts.map(p => `${p.c}×${p.name}`).join(' + ')}`;
+    return `<div class="explore-swatch" style="background:${m.hex}"
+             onclick="loadExploreMix(${i})"
+             title="${tooltip}">
+             <div class="explore-sw-info">
+               ${m.hex}
+               <div class="explore-sw-ratio">${ratio}</div>
+             </div>
+           </div>`;
+  }).join('');
+}
+
+// Build the exact result data structure that render() expects, using a
+// specific slot assignment. Mirrors the shape that findBestMix returns.
+function buildResultFromAssignment(asgn, fils) {
+  const mixed = computeMix(asgn, fils);
+  const mixedHex = rgbToHex(...mixed.map(Math.round));
+  const slotInfo = [1,2,3,4].map(slot => ({
+    slot, layers: SLOT_LAYERS[slot],
+    weightPct: Math.round(SLOT_WEIGHT[slot]*1000)/10,
+    name: fils[asgn[slot]].color_name,
+    hex: fils[asgn[slot]].hex,
+    brand: fils[asgn[slot]].brand || ''
+  }));
+  const fm = {};
+  for (const slot of [1,2,3,4]) {
+    const f = fils[asgn[slot]], k = f.hex + f.color_name;
+    if (!fm[k]) fm[k] = { name: f.color_name, brand: f.brand || '', hex: f.hex, slots: [], tw: 0 };
+    fm[k].slots.push(slot); fm[k].tw += SLOT_WEIGHT[slot];
+  }
+  const filSummary = Object.values(fm).map(v => ({
+    ...v, weightPct: Math.round(v.tw*1000)/10,
+    layerMm: Math.round(v.tw*TOTAL_HEIGHT*1000)/1000
+  })).sort((a, b) => b.weightPct - a.weightPct);
+  const best = {
+    slotInfo, filSummary, mixedHex,
+    matchPct: 100, distance: 0,
+    numFilaments: Object.keys(fm).length,
+    adjacency: adjacencyPenalty(asgn)
+  };
+  return { best, targetHex: mixedHex };
+}
+
+// User clicked a mix swatch — jump back to find mode, pre-fill the target,
+// and render the exact slot assignment they picked (no re-solving).
+function loadExploreMix(idx) {
+  const mix = window._exploreMixes && window._exploreMixes[idx];
+  const fils = window._exploreMixFils;
+  if (!mix || !fils) return;
+  const data = buildResultFromAssignment(mix.asgn, fils);
+  setMode('find');
+  tHexEl.value = mix.hex;
+  tPickEl.value = mix.hex;
+  clearTimeout(_calcTimer);
+  render(data, mix.hex);
+  setStatus(t('status_loaded_from_explore'));
 }
 
 // ── HELP MODAL ────────────────────────────────────────────────────
